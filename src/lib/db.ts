@@ -8,6 +8,11 @@ if (!DATABASE_URL) {
 
 const resolvedUrl = DATABASE_URL || "sqlite:./dev.sqlite";
 
+/**
+ * Database connection instance used throughout the app.
+ * The `SQL` object is a Bun-provided wrapper for executing queries against
+ * the configured database (sqlite by default when DATABASE_URL is not set).
+ */
 let db = new SQL(resolvedUrl);
 
 export default db;

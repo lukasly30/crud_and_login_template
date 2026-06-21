@@ -1,5 +1,8 @@
 import db from "./db";
 
+/**
+ * Represents a post record returned from the database.
+ */
 export type PostRecord = {
   id: number;
   user_id: number;
@@ -16,6 +19,15 @@ export type PostRecord = {
   category_name?: string;
 };
 
+/**
+ * Create a new post and return the created record.
+ * @param userId - id of the user creating the post
+ * @param categoryId - optional category id
+ * @param title - post title
+ * @param description - optional description
+ * @param price - optional numeric price
+ * @param image_url - optional image URL
+ */
 export async function createPost(
   userId: number,
   categoryId: number | null,
@@ -30,12 +42,20 @@ export async function createPost(
   return rows?.[0] ?? null;
 }
 
+/**
+ * Fetch a single post by id, joining username and category name.
+ * @param id - post id
+ */
 export async function getPostById(id: number): Promise<PostRecord | null> {
   const rows =
     (await db`SELECT p.id, p.user_id, p.category_id, p.title, p.description, p.price, p.image_url, p.is_blocked, p.is_active, p.created_at, p.updated_at, u.username, c.name AS category_name FROM posts p LEFT JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id WHERE p.id=${id} LIMIT 1`) as any[];
   return rows?.[0] ?? null;
 }
 
+/**
+ * Update fields on a post. Only fields present in `updates` are applied.
+ * Returns the updated post record.
+ */
 export async function updatePost(
   id: number,
   updates: Partial<Record<string, any>>,
@@ -75,11 +95,17 @@ export async function updatePost(
   return getPostById(id);
 }
 
+/**
+ * Delete a post by id.
+ */
 export async function deletePost(id: number): Promise<boolean> {
   await db`DELETE FROM posts WHERE id=${id}`;
   return true;
 }
 
+/**
+ * List posts with optional filters for category and search query, and pagination.
+ */
 export async function listPosts(options?: {
   category?: number;
   q?: string;
@@ -114,12 +140,18 @@ export async function listPosts(options?: {
   return rows ?? [];
 }
 
+/**
+ * Get all posts created by a specific user.
+ */
 export async function getPostsByUser(userId: number) {
   const rows =
     (await db`SELECT p.id, p.user_id, p.category_id, p.title, p.description, p.price, p.image_url, p.is_blocked, p.is_active, p.created_at, p.updated_at, u.username, c.name AS category_name FROM posts p LEFT JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id WHERE p.user_id=${userId} ORDER BY p.created_at DESC`) as any[];
   return rows ?? [];
 }
 
+/**
+ * Mark a post as blocked/unblocked.
+ */
 export async function setPostBlocked(
   id: number,
   blocked: boolean,

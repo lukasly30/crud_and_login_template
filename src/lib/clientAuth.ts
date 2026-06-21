@@ -13,6 +13,10 @@ export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
+/**
+ * Store and retrieve auth token from localStorage on the browser.
+ */
+
 export function setToken(token: string) {
   if (typeof window === "undefined") return;
   localStorage.setItem(TOKEN_KEY, token);
@@ -30,6 +34,8 @@ export async function apiFetch(path: string, opts: RequestInit = {}) {
   if (!headers.get("Content-Type"))
     headers.set("Content-Type", "application/json");
 
+  // Perform the fetch with the Authorization header (if available) and
+  // normalize the JSON response.
   const res = await fetch(path, { ...opts, headers });
   const text = await res.text().catch(() => "");
   let data: any = null;

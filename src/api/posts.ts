@@ -121,8 +121,8 @@ export async function postsHandler(req: Request): Promise<Response> {
       const comment = await comments.getCommentById(commentId);
       if (!comment) return jsonResponse({ error: "Not found" }, 404);
       const post = await posts.getPostById(comment.post_id);
-      // allow comment author, post owner, or admin
-      if ((comment.user_id && comment.user_id === current.id) || (post && post.user_id === current.id) || current.is_admin) {
+      // allow only post owner or admin to remove a comment
+      if ((post && post.user_id === current.id) || current.is_admin) {
         await comments.removeComment(commentId);
         return jsonResponse({ success: true });
       }

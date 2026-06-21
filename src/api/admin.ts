@@ -38,6 +38,14 @@ export async function adminHandler(req: Request): Promise<Response> {
       return jsonResponse({ success: true });
     }
 
+    // GET /api/admin/posts
+    if (url.pathname === "/api/admin/posts" && req.method === "GET") {
+      const current = await getUserFromRequest(req);
+      if (!current || !current.is_admin) return jsonResponse({ error: "Forbidden" }, 403);
+      const rows = (await db`SELECT p.id, p.user_id, p.category_id, p.title, p.description, p.price, p.image_url, p.is_blocked, p.is_active, p.created_at, p.updated_at, u.username, c.name AS category_name FROM posts p LEFT JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id ORDER BY p.created_at DESC`) as any[];
+      return jsonResponse({ posts: rows ?? [] });
+    }
+
     return jsonResponse({ error: "Not found" }, 404);
   } catch (err) {
     console.error("Admin handler error", err);
